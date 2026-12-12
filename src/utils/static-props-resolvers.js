@@ -38,38 +38,30 @@ export function resolveStaticProps(urlPath, data) {
     );
 }
 
+function resolvePagedPosts(props, posts, data) {
+    const numOfPostsPerPage = props.numOfPostsPerPage ?? 10;
+    if (!process.env.stackbitPreview) {
+        posts = posts.filter(isPublished);
+    }
+    const paginationData = getPagedItemsForPage(props, posts, numOfPostsPerPage);
+    const items = resolveReferences(paginationData.items, ['author', 'category'], data.objects);
+    return {
+        ...props,
+        ...paginationData,
+        items
+    };
+}
+
 const StaticPropsResolvers = {
     PostLayout: (props, data, debugContext) => {
         return resolveReferences(props, ['author', 'category'], data.objects, debugContext);
     },
     PostFeedLayout: (props, data) => {
-        const numOfPostsPerPage = props.numOfPostsPerPage ?? 10;
-        let allPosts = getAllNonFeaturedPostsSorted(data.objects);
-        if (!process.env.stackbitPreview) {
-            allPosts = allPosts.filter(isPublished);
-        }
-        const paginationData = getPagedItemsForPage(props, allPosts, numOfPostsPerPage);
-        const items = resolveReferences(paginationData.items, ['author', 'category'], data.objects);
-        return {
-            ...props,
-            ...paginationData,
-            items
-        };
+        return resolvePagedPosts(props, getAllNonFeaturedPostsSorted(data.objects), data);
     },
     PostFeedCategoryLayout: (props, data) => {
         const categoryId = props.__metadata?.id;
-        const numOfPostsPerPage = props.numOfPostsPerPage ?? 10;
-        let allCategoryPosts = getAllCategoryPostsSorted(data.objects, categoryId);
-        if (!process.env.stackbitPreview) {
-            allCategoryPosts = allCategoryPosts.filter(isPublished);
-        }
-        const paginationData = getPagedItemsForPage(props, allCategoryPosts, numOfPostsPerPage);
-        const items = resolveReferences(paginationData.items, ['author', 'category'], data.objects);
-        return {
-            ...props,
-            ...paginationData,
-            items
-        };
+        return resolvePagedPosts(props, getAllCategoryPostsSorted(data.objects, categoryId), data);
     },
     RecentPostsSection: (props, data) => {
         let allPosts = getAllPostsSorted(data.objects);

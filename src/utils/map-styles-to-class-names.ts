@@ -1,3 +1,31 @@
+const SPACING_SIDE_SUFFIXES = {
+    top: 't',
+    bottom: 'b',
+    left: 'l',
+    right: 'r'
+};
+
+// maps a "margin" or "padding" style field value to tailwind classes, classPrefix is 'm' or 'p'
+function mapSpacingToClassNames(value: any, styleName: string, classPrefix: string) {
+    // for tailwind spacing - ['twt0:16', 'twb0:16'], the value will be array, e.g. ['mt-0', 'mb-4']
+    if (Array.isArray(value)) {
+        return value.join(' ');
+    }
+    // for regular spacing - ['x0:8', 'y0:16'], the value will be object: { left: 4, top: 10 }
+    if (typeof value === 'object' && value !== null) {
+        return Object.entries(value)
+            .filter(([side]) => Object.prototype.hasOwnProperty.call(SPACING_SIDE_SUFFIXES, side))
+            .map(([side, sideValue]) => {
+                const twValue = sideValue === 1 ? 'px' : String(Number(sideValue) / 4);
+                return `${classPrefix}${SPACING_SIDE_SUFFIXES[side]}-${twValue}`;
+            })
+            .join(' ');
+    }
+    // this value can not be converted into classes and needs to be handled differently
+    console.warn(`cannot convert "${styleName}" style field value to class name`);
+    return '';
+}
+
 const TAILWIND_MAP = {
     alignItems: {
         'flex-start': 'items-start',
@@ -89,56 +117,10 @@ const TAILWIND_MAP = {
         center: 'justify-center'
     },
     margin: function (value) {
-        // for tailwind margins - ['twt0:16', 'twb0:16'], the value will be array ['mt-0', 'mb-4']
-        if (Array.isArray(value)) {
-            return value.join(' ');
-        }
-        // for regular margins - ['x0:8', 'y0:16'], the value will be object: { left: 4, top: 10 }
-        if (typeof value === 'object' && value !== null) {
-            const classNames = [];
-            Object.entries(value).forEach(([styleProp, styleValue]) => {
-                const twValue = styleValue === 1 ? 'px' : String(Number(styleValue) / 4);
-                if (styleProp === 'top') {
-                    classNames.push(`mt-${twValue}`);
-                } else if (styleProp === 'bottom') {
-                    classNames.push(`mb-${twValue}`);
-                } else if (styleProp === 'left') {
-                    classNames.push(`ml-${twValue}`);
-                } else if (styleProp === 'right') {
-                    classNames.push(`mr-${twValue}`);
-                }
-            });
-            return classNames.join(' ');
-        }
-        // this object can not be converted into classes and needs to be handled differently
-        console.warn('cannot convert "margin" style field value to class name');
-        return '';
+        return mapSpacingToClassNames(value, 'margin', 'm');
     },
     padding: function (value) {
-        // for tailwind paddings - ['twt0:16', 'twb0:16'], the value will be array ['pt-0', 'pb-4']
-        if (Array.isArray(value)) {
-            return value.join(' ');
-        }
-        // for regular paddings - ['x0:8', 'y0:16'], the value will be object: { left: 4, top: 10 }
-        if (typeof value === 'object' && value !== null) {
-            const classNames = [];
-            Object.entries(value).forEach(([styleProp, styleValue]) => {
-                const twValue = styleValue === 1 ? 'px' : String(Number(styleValue) / 4);
-                if (styleProp === 'top') {
-                    classNames.push(`pt-${twValue}`);
-                } else if (styleProp === 'bottom') {
-                    classNames.push(`pb-${twValue}`);
-                } else if (styleProp === 'left') {
-                    classNames.push(`pl-${twValue}`);
-                } else if (styleProp === 'right') {
-                    classNames.push(`pr-${twValue}`);
-                }
-            });
-            return classNames.join(' ');
-        }
-        // this object can not be converted into classes and needs to be handled differently
-        console.warn('cannot convert "padding" style field value to class name');
-        return '';
+        return mapSpacingToClassNames(value, 'padding', 'p');
     },
     textAlign: {
         left: 'text-left',
