@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle, Factory, Cog, TrendingUp, Clock, ArrowRight, Phone, Building } from 'lucide-react';
+import { CheckCircle, Factory, Cog, ArrowRight, Phone, Building } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const BNDES = () => {

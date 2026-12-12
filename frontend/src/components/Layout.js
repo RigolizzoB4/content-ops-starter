@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown, Phone, Mail, Facebook, Instagram, Linkedin } from 'lucide-react';
 
@@ -19,9 +19,13 @@ const Layout = ({ children }) => {
   ];
 
   const isActivePath = (path) => location.pathname === path;
-  const isActiveService = () => services.some(service => location.pathname === service.path);
+  const isActiveService = () => services.some((service) => isActivePath(service.path));
 
   const linkBase = 'text-[#333] hover:text-[var(--b4-orange)]';
+  const navLinkClass = (isActive) => `${linkBase} text-[17px] font-semibold tracking-wide ${isActive ? 'nav-link-active' : ''}`;
+
+  const openServices = () => { clearTimeout(closeTimerRef.current); setIsServicesOpen(true); };
+  const scheduleCloseServices = () => { closeTimerRef.current = setTimeout(() => setIsServicesOpen(false), 250); };
 
   return (
     <div className="min-h-screen bg-white">
@@ -43,17 +47,17 @@ const Layout = ({ children }) => {
             {/* Navegação central */}
             <div className="hidden lg:flex flex-1 justify-center">
               <nav className="flex items-center space-x-12">
-                <Link to="/" className={`${linkBase} text-[17px] font-semibold tracking-wide ${isActivePath('/') ? 'nav-link-active' : ''}`}>Início</Link>
-                <Link to="/quem-somos" className={`${linkBase} text-[17px] font-semibold tracking-wide ${isActivePath('/quem-somos') ? 'nav-link-active' : ''}`}>Quem Somos</Link>
+                <Link to="/" className={navLinkClass(isActivePath('/'))}>Início</Link>
+                <Link to="/quem-somos" className={navLinkClass(isActivePath('/quem-somos'))}>Quem Somos</Link>
                 <div className="relative"
-                     onMouseEnter={() => { clearTimeout(closeTimerRef.current); setIsServicesOpen(true); }}
-                     onMouseLeave={() => { closeTimerRef.current = setTimeout(() => setIsServicesOpen(false), 250); }}>
-                  <button onClick={() => setIsServicesOpen((v) => !v)} className={`flex items-center ${linkBase} text-[17px] font-semibold tracking-wide ${isActiveService() ? 'nav-link-active' : ''}`}>
+                     onMouseEnter={openServices}
+                     onMouseLeave={scheduleCloseServices}>
+                  <button onClick={() => setIsServicesOpen((v) => !v)} className={`flex items-center ${navLinkClass(isActiveService())}`}>
                     Serviços <ChevronDown className="ml-1 h-4 w-4" />
                   </button>
                   {isServicesOpen && (
-                    <div onMouseEnter={() => { clearTimeout(closeTimerRef.current); setIsServicesOpen(true); }}
-                         onMouseLeave={() => { closeTimerRef.current = setTimeout(() => setIsServicesOpen(false), 250); }}
+                    <div onMouseEnter={openServices}
+                         onMouseLeave={scheduleCloseServices}
                          className="absolute top-full left-0 mt-2 w-64 bg-white border border-gray-200 rounded-lg shadow-xl">
                       <div className="py-2">
                         {services.map((service) => (
@@ -65,8 +69,8 @@ const Layout = ({ children }) => {
                     </div>
                   )}
                 </div>
-                <Link to="/insights" className={`${linkBase} text-[17px] font-semibold tracking-wide ${isActivePath('/insights') ? 'nav-link-active' : ''}`}>Insights</Link>
-                <Link to="/contato" className={`${linkBase} text-[17px] font-semibold tracking-wide ${isActivePath('/contato') ? 'nav-link-active' : ''}`}>Contato</Link>
+                <Link to="/insights" className={navLinkClass(isActivePath('/insights'))}>Insights</Link>
+                <Link to="/contato" className={navLinkClass(isActivePath('/contato'))}>Contato</Link>
               </nav>
             </div>
 

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { CheckCircle, Users, Target, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CheckCircle, Users, Target } from 'lucide-react';
 
 const HeroCarousel = () => {
   const slides = useMemo(() => ([
@@ -27,7 +26,7 @@ const HeroCarousel = () => {
         {slides.map((s, i) => (
           <div key={i} className={`absolute inset-0 transition-opacity duration-700 ease-out ${i === index ? 'opacity-100' : 'opacity-0'}`} aria-hidden={i !== index}>
             <div className="w-full h-full relative">
-              <img src={s.img} alt={s.alt} className={`w-full h-full object-cover`} style={{ objectPosition: s.pos }} />
+              <img src={s.img} alt={s.alt} className="w-full h-full object-cover" style={{ objectPosition: s.pos }} />
               <div className="absolute inset-0 hero-orange-overlay" />
             </div>
           </div>
@@ -43,7 +42,7 @@ const HeroCarousel = () => {
             </h1>
             {/* CTA todo branco, sem linha, mais comprido e fino */}
             <div className="flex gap-4">
-              <a href="/insights" className="cta-split" onMouseEnter={(e)=>{const a=e.currentTarget;setTimeout(()=>{window.location.href='/insights'},1600);}}>
+              <a href="/insights" className="cta-split" onMouseEnter={() => { setTimeout(() => { window.location.href = '/insights'; }, 1600); }}>
                 <span className="cta-left">Insights</span>
                 <span className="cta-box">
                   <span className="cta-square" />
