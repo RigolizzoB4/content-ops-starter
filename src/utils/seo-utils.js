@@ -22,17 +22,22 @@ export function seoGenerateMetaTags(page, site) {
         });
     }
 
-    return Object.entries(pageMetaTags)
-        .filter(([, content]) => content !== null)
-        .map(([property, content]) => ({
-            property,
-            content,
-            format: property.startsWith('og') ? 'property' : 'name'
-        }));
+    let metaTags = [];
+    Object.keys(pageMetaTags).forEach((key) => {
+        if (pageMetaTags[key] !== null) {
+            metaTags.push({
+                property: key,
+                content: pageMetaTags[key],
+                format: key.startsWith('og') ? 'property' : 'name'
+            });
+        }
+    });
+
+    return metaTags;
 }
 
 export function seoGenerateTitle(page, site) {
-    let title = page.seo?.metaTitle || page.title;
+    let title = page.seo?.metaTitle ? page.seo?.metaTitle : page.title;
     if (site.titleSuffix && page.seo?.addTitleSuffix !== false) {
         title = `${title} - ${site.titleSuffix}`;
     }
@@ -69,11 +74,15 @@ export function seoGenerateOgImage(page, site) {
         ogImage = page.seo?.socialImage;
     }
 
-    if (!ogImage) {
-        return null;
-    }
-
     // ogImage should use an absolute URL. Get the Netlify domain URL from the Netlify environment variable process.env.URL
-    const domainUrl = site.env?.URL;
-    return domainUrl ? domainUrl + ogImage : ogImage;
+    const domainUrl = site.env?.URL ? site.env.URL : null;
+
+    if (ogImage) {
+        if (domainUrl) {
+            return domainUrl + ogImage;
+        } else {
+            return ogImage;
+        }
+    }
+    return null;
 }

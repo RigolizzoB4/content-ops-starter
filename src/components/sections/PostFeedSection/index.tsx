@@ -104,8 +104,21 @@ export default function PostFeedSection(props) {
 }
 
 function PostFeedVariants(props) {
+    const { variant = 'three-col-grid', ...rest } = props;
+    switch (variant) {
+        case 'two-col-grid':
+            return <PostFeedTwoColGrid {...rest} />;
+        case 'small-list':
+            return <PostFeedSmallList {...rest} />;
+        case 'big-list':
+            return <PostFeedBigList {...rest} />;
+        default:
+            return <PostFeedThreeColGrid {...rest} />;
+    }
+}
+
+function PostFeedThreeColGrid(props) {
     const {
-        variant = 'three-col-grid',
         posts = [],
         showThumbnail,
         showExcerpt,
@@ -123,7 +136,9 @@ function PostFeedVariants(props) {
     }
     return (
         <div
-            className={classNames(mapVariantToClassNames(variant), { 'mt-12': hasTopMargin })}
+            className={classNames('w-full', 'grid', 'gap-10', 'sm:grid-cols-2', 'lg:grid-cols-3', {
+                'mt-12': hasTopMargin
+            })}
             {...(hasAnnotations && annotatePosts && { 'data-sb-field-path': '.posts' })}
         >
             {posts.map((post, index) => (
@@ -135,7 +150,6 @@ function PostFeedVariants(props) {
                     showDate={showDate}
                     showAuthor={showAuthor}
                     hasSectionTitle={hasSectionTitle}
-                    hasBigThumbnail={variant === 'big-list'}
                     hoverEffect={hoverEffect}
                     sectionColors={colors}
                     hasAnnotations={hasAnnotations}
@@ -145,15 +159,123 @@ function PostFeedVariants(props) {
     );
 }
 
-function mapVariantToClassNames(variant: string) {
-    switch (variant) {
-        case 'two-col-grid':
-            return 'w-full grid gap-10 sm:grid-cols-2';
-        case 'small-list':
-            return 'w-full max-w-3xl grid gap-10';
-        case 'big-list':
-            return 'w-full grid gap-10';
-        default:
-            return 'w-full grid gap-10 sm:grid-cols-2 lg:grid-cols-3';
+function PostFeedTwoColGrid(props) {
+    const {
+        posts = [],
+        showThumbnail,
+        showExcerpt,
+        showDate,
+        showAuthor,
+        hasTopMargin,
+        hasSectionTitle,
+        hoverEffect,
+        colors,
+        hasAnnotations,
+        annotatePosts
+    } = props;
+    if (posts.length === 0) {
+        return null;
     }
+    return (
+        <div
+            className={classNames('w-full', 'grid', 'gap-10', 'sm:grid-cols-2', { 'mt-12': hasTopMargin })}
+            {...(hasAnnotations && annotatePosts && { 'data-sb-field-path': '.posts' })}
+        >
+            {posts.map((post, index) => (
+                <PostFeedItem
+                    key={index}
+                    post={post}
+                    showThumbnail={showThumbnail}
+                    showExcerpt={showExcerpt}
+                    showDate={showDate}
+                    showAuthor={showAuthor}
+                    hasSectionTitle={hasSectionTitle}
+                    hoverEffect={hoverEffect}
+                    sectionColors={colors}
+                    hasAnnotations={hasAnnotations}
+                />
+            ))}
+        </div>
+    );
+}
+
+function PostFeedSmallList(props) {
+    const {
+        posts = [],
+        showThumbnail,
+        showExcerpt,
+        showDate,
+        showAuthor,
+        hasTopMargin,
+        hasSectionTitle,
+        hoverEffect,
+        colors,
+        hasAnnotations,
+        annotatePosts
+    } = props;
+    if (posts.length === 0) {
+        return null;
+    }
+    return (
+        <div
+            className={classNames('w-full', 'max-w-3xl', 'grid', 'gap-10', { 'mt-12': hasTopMargin })}
+            {...(hasAnnotations && annotatePosts && { 'data-sb-field-path': '.posts' })}
+        >
+            {posts.map((post, index) => (
+                <PostFeedItem
+                    key={index}
+                    post={post}
+                    showThumbnail={showThumbnail}
+                    showExcerpt={showExcerpt}
+                    showDate={showDate}
+                    showAuthor={showAuthor}
+                    hasSectionTitle={hasSectionTitle}
+                    hoverEffect={hoverEffect}
+                    sectionColors={colors}
+                    hasAnnotations={hasAnnotations}
+                />
+            ))}
+        </div>
+    );
+}
+
+function PostFeedBigList(props) {
+    const {
+        posts = [],
+        showThumbnail,
+        showExcerpt,
+        showDate,
+        showAuthor,
+        hasTopMargin,
+        hasSectionTitle,
+        hoverEffect,
+        colors,
+        hasAnnotations,
+        annotatePosts
+    } = props;
+    if (posts.length === 0) {
+        return null;
+    }
+    return (
+        <div
+            className={classNames('w-full', 'grid', 'gap-10', { 'mt-12': hasTopMargin })}
+            {...(hasAnnotations && annotatePosts && { 'data-sb-field-path': '.posts' })}
+        >
+            {posts.map((post, index) => (
+                <PostFeedItem
+                    key={index}
+                    post={post}
+                    showThumbnail={showThumbnail}
+                    showExcerpt={showExcerpt}
+                    showDate={showDate}
+                    showAuthor={showAuthor}
+                    hasSectionTitle={hasSectionTitle}
+                    hasBigThumbnail={true}
+                    hoverEffect={hoverEffect}
+                    sectionColors={colors}
+                    hasAnnotations={hasAnnotations}
+                />
+            ))}
+        </div>
+    );
 }
