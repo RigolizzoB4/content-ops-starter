@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle, Building2, Users, Target, ArrowRight, Phone, Briefcase, TrendingUp } from 'lucide-react';
+import { CheckCircle, Building2, ArrowRight, Phone, Briefcase, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const CapitalInvestimento = () => {

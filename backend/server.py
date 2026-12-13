@@ -6,7 +6,7 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, EmailStr
-from typing import List, Optional
+from typing import List
 import uuid
 from datetime import datetime
 
@@ -58,13 +58,11 @@ async def root():
 async def create_contact(input: ContactFormCreate):
     """Endpoint para receber formulários de contato"""
     try:
-        contact_dict = input.dict()
-        contact_obj = ContactForm(**contact_dict)
+        contact_obj = ContactForm(**input.dict())
         result = await db.contatos.insert_one(contact_obj.dict())
         if result.inserted_id:
             return contact_obj
-        else:
-            raise HTTPException(status_code=500, detail="Erro ao salvar contato")
+        raise HTTPException(status_code=500, detail="Erro ao salvar contato")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erro interno: {str(e)}")
 
@@ -79,9 +77,8 @@ async def get_contacts():
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
+    status_obj = StatusCheck(**input.dict())
+    await db.status_checks.insert_one(status_obj.dict())
     return status_obj
 
 @api_router.get("/status", response_model=List[StatusCheck])
